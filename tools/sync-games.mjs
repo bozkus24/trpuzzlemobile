@@ -8,7 +8,7 @@ const parent = path.resolve(process.argv[2] || path.join(root, '..'));
 const sources = {
   word500turkce: ['index.html', 'logo.png', 'favicon.png'],
   trpuzzle1: ['index.html', 'favicon.png'],
-  trpuzzle2: ['index.html', 'logo.png', 'favicon.png'],
+  trpuzzle2: ['index.html', 'sekiller.js', 'logo.png', 'favicon.png'],
   trpuzzle3: ['index.html', 'public/favicon.png', ...execFileSync('git', ['ls-files', 'src'], {cwd: path.join(parent, 'trpuzzle3'), encoding: 'utf8'}).trim().split('\n')],
   trpuzzle4: ['index.html', 'favicon.png'],
   trpuzzle6: ['index.html', 'favicon.png'],

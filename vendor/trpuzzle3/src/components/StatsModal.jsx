@@ -59,7 +59,7 @@ export default function StatsModal({
   return (
     <div className="modal-overlay" onMouseDown={onClose}>
       <div
-        className="modal-card"
+        className="modal-card stats-card"
         role="dialog"
         aria-modal="true"
         aria-label="İstatistikler"

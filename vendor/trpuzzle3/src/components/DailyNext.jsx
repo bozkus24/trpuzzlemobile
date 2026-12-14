@@ -1,10 +1,23 @@
+import { useEffect, useState } from 'react'
+
+// Paylaş düğmesinin hemen altında sonraki günlük bulmacaya geri sayım.
+function remainingText() {
+  const clock = window.TrPuzzleClock
+  if (!clock) return '--:--:--'
+  let k = Math.max(0, Math.floor(clock.remaining(new Date()) / 1000))
+  const ss = String(k % 60).padStart(2, '0')
+  k = Math.floor(k / 60)
+  return String(Math.floor(k / 60)).padStart(2, '0') + ':' + String(k % 60).padStart(2, '0') + ':' + ss
+}
+
 export default function DailyNext() {
-  const progress = window.TrPuzzleProgress?.(new Date()) || {};
-  const games = [['Harfle','harfle'],['Baklava','baklava'],['Bağla','bagla'],['Kesme','kesme'],['Tilkile','tilkile'],['Arala','arala'],['Harf500','harf500']];
-  const next = games.find(([name]) => progress[name] !== 'completed');
+  const [text, setText] = useState(remainingText)
+  useEffect(() => {
+    const id = setInterval(() => { if (!document.hidden) setText(remainingText()) }, 1000)
+    return () => clearInterval(id)
+  }, [])
   return <section className="tp-next">
-    <span>{next ? 'Bugün bir bulmaca daha?' : 'Harika, bugünkü sekiz oyunu tamamladın!'}</span>
-    <a href="/">Bugünkü oyunlara dön</a>
-    {next ? <a href={'/'+next[1]+'/'}>{next[0]} · {progress[next[0]] === 'started' ? 'Devam Et' : 'Oyna'}</a> : <a href="/harfle/#arsiv">Arşivden oyna</a>}
-  </section>;
+    <span>Sonraki Şehirle'ye</span>
+    <b>{text}</b>
+  </section>
 }

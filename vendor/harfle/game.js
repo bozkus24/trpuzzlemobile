@@ -12,6 +12,9 @@ const KB_ROWS = [
 ];
 
 const ROWS = 6, COLS = 5;
+// İlk renk erken görünür; kalan harfler eşit ve okunabilir aralıklarla açılır.
+/* NYT Wordle ile aynı: her kutucuk 500 ms döner (250 kapanış + 250 açılış), kutucuklar 300 ms arayla başlar. */
+const REVEAL_MS = 500, REVEAL_STEP_MS = 300;
 
 /* SVG ikonlar (emoji yerine) */
 const _S = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -31,8 +34,8 @@ const SVG = {
 };
 
 /* Oyunun başlangıç günü - 1. bulmaca bu gün. */
-const EPOCH = new Date(2026, 9, 1);           // 1 Ağustos 2026
-const ARCHIVE_START = new Date(2026, 9, 1); // 1 Ekim 2026
+const EPOCH = new Date(2026, 9, 1);           // 1 Ekim 2026 = Bulmaca #1
+const ARCHIVE_START = new Date(2026, 10, 1); // 1 Kasım 2026
 
 const TR_MONTHS = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran",
                    "Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
@@ -130,7 +133,7 @@ function buildKeyboard(){
     row.forEach(k=>{
       const btn=document.createElement("button");
       btn.className="key"+(k==="ENTER"||k==="SIL"?" wide":"");
-      if(k==="SIL"){ btn.innerHTML=SVG.backspace; }
+      if(k==="SIL"){ btn.innerHTML=SVG.backspace; btn.setAttribute("aria-label","Sil"); }
       else { btn.textContent = k==="ENTER" ? "GİR" : k; }
       btn.dataset.key=k;
       btn.addEventListener("click",()=>handleKey(k));
@@ -189,6 +192,8 @@ function handleKey(k){
   current.input+=k; drawInput();
 }
 function drawInput(){
+  const guess=current.input;
+  TrPuzzleRemote.prepare(remoteSession,guess.length===COLS&&ACCEPTED.has(guess.toLocaleLowerCase('tr-TR'))&&(!hardMode()||!hardModeError(guess))?guess:null);
   const r=current.row;
   for(let c=0;c<COLS;c++){
     const t=tile(r,c); const ch=current.input[c]||"";
@@ -222,17 +227,30 @@ async function submitGuess(){
   const opened=current,session=remoteSession;
   remotePending=true;
   let view;
-  try{view=await TrPuzzleRemote.move(session,guess);}catch(e){msg(e.message);remotePending=false;return;}
-  if(current!==opened){remotePending=false;return;}
+  try{view=await TrPuzzleRemote.move(session,guess,document.querySelector(`.row[data-r="${r}"]`));}catch(e){if(current===opened){msg(e.message);remotePending=false;}return;}
+  if(current!==opened)return;
   const res=view.scores[r];
   current.word=view.answer||null;
   current.scores=view.scores;
-  // flip animasyonu
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const revealMs = reducedMotion ? 0 : REVEAL_MS;
+  const revealStep = reducedMotion ? 0 : REVEAL_STEP_MS;
+  const revealTotal = (COLS-1)*revealStep + revealMs;
+  // Renk, dönüşün tam ortasında (kutucuk yan döndüğünde) gelir.
   [...guess].forEach((ch,c)=>{
     const t=tile(r,c);
-    setTimeout(()=>{ t.classList.add("reveal");
-      setTimeout(()=>{ t.classList.add("filled",res[c]); paintKey(ch,res[c]); },350);
-    }, c*340);
+    const paint=()=>{
+      if(current!==opened)return;
+      t.classList.add("filled",res[c]); paintKey(ch,res[c]);
+    };
+    const reveal=()=>{
+      if(current!==opened)return;
+      if(!revealMs){paint();return;}
+      t.classList.add("reveal");
+      setTimeout(paint,revealMs*.5);
+    };
+    if(c && revealStep)setTimeout(reveal,c*revealStep);
+    else reveal();
   });
 
   current.guesses.push(guess);
@@ -243,16 +261,19 @@ async function submitGuess(){
   const over = win || current.row>=ROWS;
   if(over){ current.done=true; current.win=win; }
   saveCurrent();
-  remotePending=false;
+  setTimeout(()=>{if(current===opened)remotePending=false;},revealTotal);
 
   if(over){
     if(current.isToday) updateStats(win, current.guesses.length);   // arşiv oyunları istatistiğe işlemez
-    const delay = COLS*340 + 500 + (win?600:0);
-    if(win){ setTimeout(()=>document.querySelector(`.row[data-r="${r}"]`).classList.add("win"), COLS*340+300); }
+    const delay = revealTotal + (win && !reducedMotion ? 900 : 200);
+    if(win && !reducedMotion){ setTimeout(()=>{
+      if(current===opened)document.querySelector(`.row[data-r="${r}"]`).classList.add("win");
+    }, revealTotal); }
     // önce küçük popup, sonra sonuç/istatistik ekranı
     setTimeout(()=>{
+      if(current!==opened)return;
       showMini();
-      setTimeout(()=>{ hideMini(); openResult(); }, 1500);
+      setTimeout(()=>{ if(current===opened){hideMini();openResult();} }, 1500);
     }, delay);
   }
 }
@@ -450,7 +471,7 @@ function buildArchive(){
   const today=startOfDay(TrPuzzleClock.calendar());
   for(let i=0;i<=dayDiff(today,ARCHIVE_START);i++){
     const d=new Date(today); d.setDate(d.getDate()-i);
-    if(dateKey(d)<"2026-10-01") break;              // başlangıçtan önce yok
+    if(dateKey(d)<"2026-11-01") break;              // başlangıçtan önce yok
     const key=dateKey(d);
     const st=loadState(key);
     const isToday=i===0;

@@ -21,6 +21,8 @@ export async function packageWeb(root, output, manifest) {
     }
     let html = await readFile(path.join(root, 'vendor', repo, 'index.html'), 'utf8');
     if (!slug) html = html.replace(/Sitede üçüncü taraf reklam[\s\S]*?açıklanır\./, 'Bu uygulamada reklam veya analiz SDK’sı bulunmaz. Ayrıntılar <a href="/about.html">uygulama hakkında</a> sayfasında açıklanır.');
+    // Web çerez/rıza bloğu (Analytics, AdSense) uygulamaya girmez; uygulamada analiz SDK'sı yok.
+    html = html.replace(/<!-- trpuzzle-consent-start -->[\s\S]*?<!-- trpuzzle-consent-end -->\n?/g, '');
     const scripts = [];
     html = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (_, attributes, code) => {
       const src = attributes.match(/src=["']([^"']+)/)?.[1];

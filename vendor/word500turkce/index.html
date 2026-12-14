@@ -1,10 +1,27 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<script defer id="tp-privacy-script" src="/assets/privacy-controls.js?v=consent-v1"></script>
+<meta charset="utf-8">
+<!-- trpuzzle-consent-start -->
+<script>
+window.dataLayer = window.dataLayer || [];
+window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+window.gtag('consent', 'default', {
+  ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+  analytics_storage: 'denied', functionality_storage: 'denied',
+  personalization_storage: 'denied', security_storage: 'granted'
+});
+window.gtag('set', 'ads_data_redaction', true);
+window.gtag('set', 'url_passthrough', false);
+</script>
+<script src="/assets/consent-state.js?v=20261213"></script>
+<script src="/assets/consent-config.js?v=20261213"></script>
+<link rel="stylesheet" href="/assets/consent.css?v=20261213">
+<script defer id="tp-privacy-script" src="/assets/privacy-controls.js?v=20261213"></script>
+<!-- trpuzzle-consent-end -->
 <meta name="google-adsense-account" content="ca-pub-7993571496408496">
 
-<script src="/assets/game-remote.js"></script>
+<script src="/assets/game-remote.js?v=20261008"></script>
 <!-- game-security-start -->
 <script>
 /* Kayıtlar güvenilir girdi değildir. Eski geçerli kayıtları koruyarak türleri doğrula. */
@@ -27,7 +44,7 @@
 </script>
 <!-- game-security-end -->
 
-<meta charset="utf-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Harf500 - TrPuzzle</title>
 <link rel="icon" type="image/png" href="favicon.png">
@@ -96,7 +113,7 @@
 html[data-tema="acik"] {
   color-scheme: light;
 
-  --zemin: #ffffff;
+  --zemin: #f4f2ec; /* anasayfa ile aynı açık zemin */
   --panel: var(--zemin);
   --cizgi: #d8dce1;
   --kutucuk: #e6e9ed;
@@ -330,9 +347,9 @@ main.panel {
 .kutucuk.kilitli { cursor: default; opacity: 1; }
 
 /* Oyuncunun kendi işaretleri */
-.kutucuk[data-boya="kirmizi"] { background: var(--kirmizi); color: var(--kirmizi-yazi); }
-.kutucuk[data-boya="sari"] { background: var(--sari); color: var(--sari-yazi); }
-.kutucuk[data-boya="yesil"] { background: var(--yesil); color: var(--yesil-yazi); }
+.kutucuk[data-boya="kirmizi"] { --boya-renk:var(--kirmizi); --boya-yazi:var(--kirmizi-yazi); background: var(--kirmizi); color: var(--kirmizi-yazi); }
+.kutucuk[data-boya="sari"] { --boya-renk:var(--sari); --boya-yazi:var(--sari-yazi); background: var(--sari); color: var(--sari-yazi); }
+.kutucuk[data-boya="yesil"] { --boya-renk:var(--yesil); --boya-yazi:var(--yesil-yazi); background: var(--yesil); color: var(--yesil-yazi); }
 .kutucuk[data-boya]:not([data-boya=""]) { animation: buyu .14s ease; }
 
 @keyframes buyu {
@@ -351,32 +368,40 @@ main.panel {
 .rozet.kirmizi { background: var(--kirmizi); color: var(--kirmizi-yazi); }
 
 /* Tahminden sonra skor kutuları soldan sağa sırayla dönerek sayıyı gösterir.
-   Sayı, kutu tam yan dönmüşken (yarı yolda) beliriyor.
-   Zamanlama js/arayuz.js içindeki CEVIRME_SURESI ile eşleşmeli. */
-.satir.yeni .rozet { animation: cevir .75s ease both; }
-.satir.yeni .rozet > span { animation: sayiBelir .75s ease both; }
+   NYT Wordle ile aynı hız: her kutu 500 ms döner (250 kapanış + 250 açılış),
+   kutular 300 ms arayla başlar; sayı dönüşün ortasında belirir.
+   Zamanlama aşağıdaki CEVIRME_SURESI ile eşleşmeli. */
+.satir.yeni .rozet { animation: cevir .5s ease-in both; }
+.satir.yeni .rozet > span { animation: sayiBelir .5s ease-in both; }
 
 .satir.yeni .rozet:nth-child(7),
-.satir.yeni .rozet:nth-child(7) > span { animation-delay: .25s; }
+.satir.yeni .rozet:nth-child(7) > span { animation-delay: .3s; }
 .satir.yeni .rozet:nth-child(8),
-.satir.yeni .rozet:nth-child(8) > span { animation-delay: .5s; }
+.satir.yeni .rozet:nth-child(8) > span { animation-delay: .6s; }
 
 /* Otomatik boyanan satır (5 yeşil = doğru tahmin, 5 kırmızı = harfler kelimede
    yok): harf kutuları da soldan sağa dönerek renkleriyle belirir. */
-.satir.yeni.otomatik .kutucuk { animation: cevir .75s ease both; }
-.satir.yeni.otomatik .kutucuk:nth-child(2) { animation-delay: .18s; }
-.satir.yeni.otomatik .kutucuk:nth-child(3) { animation-delay: .36s; }
-.satir.yeni.otomatik .kutucuk:nth-child(4) { animation-delay: .54s; }
-.satir.yeni.otomatik .kutucuk:nth-child(5) { animation-delay: .72s; }
+.satir.yeni.otomatik .kutucuk { animation: harfCevir .5s ease-in both; }
+.satir.yeni.otomatik .kutucuk:nth-child(2) { animation-delay: .3s; }
+.satir.yeni.otomatik .kutucuk:nth-child(3) { animation-delay: .6s; }
+.satir.yeni.otomatik .kutucuk:nth-child(4) { animation-delay: .9s; }
+.satir.yeni.otomatik .kutucuk:nth-child(5) { animation-delay: 1.2s; }
 
 @keyframes cevir {
   0% { transform: rotateX(0deg); }
-  50% { transform: rotateX(90deg); }
+  50% { transform: rotateX(-90deg); }
   100% { transform: rotateX(0deg); }
 }
 @keyframes sayiBelir {
   0%, 49% { opacity: 0; }
   50%, 100% { opacity: 1; }
+}
+@keyframes harfCevir {
+  0% { transform:rotateX(0deg); }
+  0%,49% { background:var(--kutucuk-dolu); color:var(--yazi); }
+  50% { transform:rotateX(-90deg); }
+  50%,100% { background:var(--boya-renk); color:var(--boya-yazi); }
+  100% { transform:rotateX(0deg); }
 }
 
 @keyframes acil {
@@ -418,6 +443,7 @@ main.panel {
 .arac:hover:not(:disabled) { background: var(--tus); }
 .arac:disabled { opacity: .45; cursor: not-allowed; }
 .arac.vurgulu { background: var(--yesil); border-color: var(--yesil); color: var(--yesil-yazi); }
+.arac.vurgulu:hover:not(:disabled) { background: var(--yesil); filter: brightness(1.08); } /* hover vurguyu griye çevirmesin */
 .gizli { display: none !important; }
 /* ------------------------------------------------------------- Klavye */
 
@@ -938,6 +964,12 @@ select {
 
 /* ------------------------------------------------------------ Duyarlılık */
 
+/* Masaüstünde tahta + klavye tek ekrana sığsın: tahta (8x8 kare) genişliği
+   görünür yükseklikten üst bar ve klavye payı düşülerek sınırlanır. */
+@media (min-width: 421px) {
+  .tahta { max-width: max(300px, calc(100vh - 340px)); max-width: max(300px, calc(100dvh - 340px)); }
+}
+
 @media (max-width: 420px) {
   .uygulama { padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); gap: 7px; }
   .panel { padding: 8px; }
@@ -1331,7 +1363,7 @@ c0 -41 -6 -73 -15 -88 -19 -28 -100 -82 -139 -92 l-29 -7 7 -83 c8 -101 3
     const year = tr.getUTCFullYear(), month = tr.getUTCMonth(), day = tr.getUTCDate();
     const date = year + "-" + String(month + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
     const dayId = Math.floor(Date.UTC(year, month, day) / 86400000);
-    const puzzleNo = dayId - Date.UTC(2026, 9, 3) / 86400000 + 1;
+    const puzzleNo = dayId - Date.UTC(2026, 11, 6) / 86400000 + 1;
     const midnight = Date.UTC(year, month, day);
     const foxNo = Math.floor((midnight - Date.UTC(2026, 7, 1)) / 86400000) + 1;
     const aralaDay = Math.round((midnight - Date.UTC(2026, 0, 1)) / 86400000);
@@ -1344,7 +1376,7 @@ c0 -41 -6 -73 -15 -88 -19 -28 -100 -82 -139 -92 l-29 -7 7 -83 c8 -101 3
     const harf500 = readProgress("word500tr.oyun." + level + "." + date);
     const baklava = readProgress("petek-progress-v1")[dayId] || {};
     const tilkile = readProgress("foximax-daily-" + foxNo);
-    const bagla = puzzleNo >= 1 ? readProgress("baglantilar.2026-10-03.gunluk." + puzzleNo) : {};
+    const bagla = puzzleNo >= 1 ? readProgress("baglantilar.2026-12-06.gunluk." + puzzleNo) : {};
     const sehirle = readProgress("iller-globle:daily:" + date);
     const oldArala = readProgress("aradle_day_v1");
     const arala = readProgress("aradle_days_v2")[aralaDay] ||
@@ -2369,9 +2401,10 @@ c0 -41 -6 -73 -15 -88 -19 -28 -100 -82 -139 -92 l-29 -7 7 -83 c8 -101 3
   var SOZLUK_KUME = new Set(Veri.SOZLUK);
   var GOSTERILECEK_EN_FAZLA = 300;
 
-  // Skor kutularının dönme animasyonu: son kutunun gecikmesi (.3s) + süresi (.5s).
-  // css/stil.css içindeki `cevir` animasyonuyla eşleşmeli.
-  var CEVIRME_SURESI = 1500;
+  // En uzun dönüş: beşinci harfin gecikmesi (1200 ms) + dönüşü (500 ms).
+  // Skor kutularında: üçüncü kutunun gecikmesi (600 ms) + dönüşü (500 ms).
+  // Yukarıdaki `cevir` animasyonu ve sıralı gecikmelerle eşleşmeli.
+  var CEVIRME_SURESI = 1700, SKOR_CEVIRME_SURESI = 1100;
 
   // Hareket azaltma tercihinde animasyon anında bittiği için beklemeye gerek yok.
   function cevirmeSuresi() {
@@ -2463,7 +2496,7 @@ c0 -41 -6 -73 -15 -88 -19 -28 -100 -82 -139 -92 l-29 -7 7 -83 c8 -101 3
     var kap = $('#arsiv-liste');
     kap.innerHTML = '';
 
-    var ilkArsivNo = K.bulmacaNo(new Date(Date.UTC(2026, 9, 1, 12)));
+    var ilkArsivNo = K.bulmacaNo(new Date(Date.UTC(2026, 10, 1, 12))); // arşiv 1 Kasım 2026dan başlar
     if (bugunNo <= ilkArsivNo) {
       kap.innerHTML = '<p class="liste-bos">Henüz geçmiş bulmaca yok.</p>';
     } else {
@@ -2747,6 +2780,8 @@ c0 -41 -6 -73 -15 -88 -19 -28 -100 -82 -139 -92 l-29 -7 7 -83 c8 -101 3
 
   // Sadece yazılmakta olan satırı tazele (her tuşta tüm tahtayı çizmemek için).
   function aktifSatiriTazele() {
+    var tahmin=durum.aktif;
+    TrPuzzleRemote.prepare(remoteSession,tahmin.length===K.HARF_SAYISI&&SOZLUK_KUME.has(tahmin)&&!durum.gecmis.some(function(adim){return adim.kelime===tahmin;})?K.buyut(tahmin):null);
     var tahta = $('#tahta');
     var satirNo = durum.gecmis.length;
     if (durum.bitti || satirNo >= K.TAHMIN_HAKKI) return;
@@ -2955,7 +2990,7 @@ c0 -41 -6 -73 -15 -88 -19 -28 -100 -82 -139 -92 l-29 -7 7 -83 c8 -101 3
 
     var request=remoteRequest,opened=durum;kilit=true;
     var view;
-    try{view=await TrPuzzleRemote.move(remoteSession,K.buyut(tahmin));}
+    try{view=await TrPuzzleRemote.move(remoteSession,K.buyut(tahmin),$('#tahta').children[durum.gecmis.length]);}
     catch(e){if(request===remoteRequest){kilit=false;hataVer(e.message);}return;}
     if(request!==remoteRequest||opened!==durum)return;
     kilit=false;durum.kelime=view.answer||null;durum.token=remoteSession.token;
@@ -2999,15 +3034,20 @@ c0 -41 -6 -73 -15 -88 -19 -28 -100 -82 -139 -92 l-29 -7 7 -83 c8 -101 3
         Depo.arsivCozulenEkle(durum.seviye, durum.bulmacaNo, durum.gecmis.length);
       }
       // Kutular dönmesini bitirmeden ne zafer animasyonu ne de sonuç kutusu gelsin.
-      var bekleme = cevirmeSuresi();
+      var bekleme = cevirmeSuresi() ? (donsun ? CEVIRME_SURESI : SKOR_CEVIRME_SURESI) : 0;
       kilit = true;
       if (kazandi) {
-        window.setTimeout(function () { sonSatir.classList.add('zafer'); }, bekleme);
+        window.setTimeout(function () { if(request===remoteRequest&&opened===durum)sonSatir.classList.add('zafer'); }, bekleme);
       }
       window.setTimeout(function () {
+        if(request!==remoteRequest||opened!==durum)return;
         kilit = false;
-        sonucGoster();
+        // Günlük oyun bitince doğrudan istatistik ekranı açılır; arşivde günün sonucu gösterilir.
+        if (durum.mod === 'gunluk') istatistikGoster(); else sonucGoster();
       }, bekleme + (kazandi ? 600 : 200));
+    } else {
+      kilit=true;
+      window.setTimeout(function(){if(request===remoteRequest&&opened===durum)kilit=false;},cevirmeSuresi()?(donsun?CEVIRME_SURESI:SKOR_CEVIRME_SURESI):0);
     }
   }
 
@@ -3604,8 +3644,6 @@ c0 -41 -6 -73 -15 -88 -19 -28 -100 -82 -139 -92 l-29 -7 7 -83 c8 -101 3
 <script>
 /* Oyunların ortak kısa anlatımı ve sonuçtan sonraki gezinme. */
 (function () {
-  const names = ['Harfle','Baklava','Bağla','Kesme','Tilkile','Arala','Şehirle','Harf500'];
-  const paths = ['harfle','baklava','bagla','kesme','tilkile','arala','sehirle','harf500'];
   const title = document.querySelector('#tp-splash .tp-name');
   const game = title && title.textContent.trim();
   const configs = {
@@ -3670,10 +3708,9 @@ c0 -41 -6 -73 -15 -88 -19 -28 -100 -82 -139 -92 l-29 -7 7 -83 c8 -101 3
     .tp-help-details { margin:12px 0; text-align:left; }
     .tp-help-details > summary { cursor:pointer; padding:10px 0; font:600 13px system-ui; }
     .tp-quick-start { display:block; width:100%; min-height:46px; margin-top:14px; border:0; border-radius:24px; background:#202124; color:#fff; font:700 15px system-ui; cursor:pointer; }
-    .tp-next { margin-top:18px; padding-top:16px; border-top:1px solid rgba(127,127,127,.25); text-align:center; font:14px/1.5 system-ui; }
+    .tp-next { display:flex; justify-content:center; align-items:baseline; gap:8px; margin:10px 0 0; text-align:center; font:600 13px/1.4 system-ui; opacity:.85; }
     .tp-next[hidden] { display:none !important; }
-    .tp-next a { display:block; color:inherit; margin:9px 0; padding:10px; border-radius:20px; text-decoration:none; }
-    .tp-next a:last-child { background:#202124; color:#fff; }
+    .tp-next b { font-size:16px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
     @media(prefers-reduced-motion:no-preference) { .tp-swap-demo { animation:tp-swap 2s ease-in-out 2; } @keyframes tp-swap { 50% { transform:rotateY(180deg); } } }
   `;
   document.head.appendChild(style);
@@ -3754,10 +3791,12 @@ c0 -41 -6 -73 -15 -88 -19 -28 -100 -82 -139 -92 l-29 -7 7 -83 c8 -101 3
     const open=visibleDialogs().length>0;
     if(open&&!scrollLock){
       const body=document.body,html=document.documentElement;
-      scrollLock={x:window.scrollX,y:window.scrollY,body:saveStyles(body,['position','top','left','width','overflow']),html:saveStyles(html,['overflow','scroll-behavior'])};
+      scrollLock={x:window.scrollX,y:window.scrollY,body:saveStyles(body,['position','top','left','right','width','overflow']),html:saveStyles(html,['overflow','scroll-behavior'])};
       body.style.setProperty('position','fixed','important');
       body.style.setProperty('top',-scrollLock.y+'px','important');
       body.style.setProperty('left',-scrollLock.x+'px','important');
+      // Sağ kenar da sabitlenir; max-width'li ve margin:auto ile ortalanan gövdeler (Tilkile) sola kaymaz.
+      body.style.setProperty('right',scrollLock.x+'px','important');
       body.style.setProperty('width','100%','important');
       body.style.setProperty('overflow','hidden','important');
       html.style.setProperty('overflow','hidden','important');
@@ -3793,6 +3832,23 @@ c0 -41 -6 -73 -15 -88 -19 -28 -100 -82 -139 -92 l-29 -7 7 -83 c8 -101 3
   document.addEventListener('touchend',()=>{touchY=null;},{passive:true});
   document.addEventListener('touchcancel',()=>{touchY=null;},{passive:true});
 
+  // Sonuç ekranında paylaş düğmesi en altta, hemen altında sonraki bulmacaya geri sayım.
+  const shares = {
+    Harfle:'#share-btn', Harf500:'.kutu-dugmeler', Baklava:'.rbtns', Arala:'#btnShare',
+    Tilkile:'.end-actions, #stats-share-area', Kesme:'#btnShareModal', 'Bağla':'#istPaylas, #sonucButonlar'
+  };
+  const nextLabel = {Harfle:"Harfle'ye",Harf500:"Harf500'e",Baklava:"Baklava'ya",'Bağla':"Bağla'ya",Kesme:"Kesme'ye",Tilkile:"Tilkile'ye",Arala:"Arala'ya",'Şehirle':"Şehirle'ye"};
+  function countdownText() {
+    const clock=window.TrPuzzleClock;if(!clock)return '--:--:--';
+    let k=Math.max(0,Math.floor(clock.remaining(new Date())/1000));
+    const ss=String(k%60).padStart(2,'0');k=Math.floor(k/60);
+    return String(Math.floor(k/60)).padStart(2,'0')+':'+String(k%60).padStart(2,'0')+':'+ss;
+  }
+  function tickCountdown() {
+    // Yalnızca metin düğümü değişir; gözlemciyi tetiklemez.
+    document.querySelectorAll('.tp-next:not([hidden]) b').forEach(b=>{const t=countdownText();if(b.firstChild&&b.firstChild.data!==t)b.firstChild.data=t;});
+  }
+  setInterval(()=>{if(!document.hidden)tickCountdown();},1000);
   function refreshNext() {
     syncDialogScroll();
     if(!window.TrPuzzleProgress) return;
@@ -3801,16 +3857,18 @@ c0 -41 -6 -73 -15 -88 -19 -28 -100 -82 -139 -92 l-29 -7 7 -83 c8 -101 3
     (hosts[game]||[]).forEach(selector=>{
       const host=document.querySelector(selector);if(!host)return;
       let section=host.querySelector('.tp-next');
-      if(!section) {section=document.createElement('section');section.className='tp-next';section.innerHTML='<span></span><a href="/">Bugünkü oyunlara dön</a><a class="tp-next-game"></a>';host.append(section);}
+      if(!section) {
+        section=document.createElement('section');section.className='tp-next';section.setAttribute('aria-live','off');
+        const label=document.createElement('span');label.textContent='Sonraki '+(nextLabel[game]||'bulmacaya');
+        const time=document.createElement('b');time.textContent=countdownText();
+        section.append(label,time);
+      }
+      const share=shares[game]&&host.querySelector(shares[game]);
+      if(share&&share.parentElement===host){
+        if(share.nextElementSibling!==section||host.lastElementChild!==section)host.append(share,section);
+      }else if(host.lastElementChild!==section)host.append(section);
       const hidden=current!=='completed';if(section.hidden!==hidden)section.hidden=hidden;
-      if(hidden)return;
-      const next=names.find(n=>n!==game&&progress[n]!=='completed');
-      const message=next?'Bugün bir bulmaca daha?':'Harika, bugünkü sekiz oyunu tamamladın!';
-      if(section.firstChild.textContent!==message)section.firstChild.textContent=message;
-      const link=section.querySelector('.tp-next-game');
-      link.hidden=false;
-      if(!next) { link.textContent='Arşivden oyna'; link.setAttribute('href','/'+(game==='Şehirle'?'harfle':paths[names.indexOf(game)])+'/#arsiv'); }
-      if(next) { const label=next+' · '+(progress[next]==='started'?'Devam Et':'Oyna');if(link.textContent!==label)link.textContent=label;const href='/'+paths[names.indexOf(next)]+'/';if(link.getAttribute('href')!==href)link.setAttribute('href',href); }
+      if(!hidden)tickCountdown();
     });
   }
   let queued=false;

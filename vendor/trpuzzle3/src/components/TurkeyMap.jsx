@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { geoPath, geoTransform } from 'd3-geo'
+import { geoBounds, geoPath, geoTransform } from 'd3-geo'
 import { geo } from '../lib/provinces'
 import { TARGET_COLOR } from '../lib/game'
 // targetColor prop ile renk körü modunda mavi hedef desteklenir
@@ -24,6 +24,17 @@ const projection = geoTransform({
   },
 })
 const pathGen = geoPath(projection)
+
+// Görünüm Türkiye'nin sınırlarına (küçük bir payla) kırpılır: komşu ülke ve
+// açık deniz şeridi atılır, harita özellikle mobilde daha büyük görünür.
+const PAD = 0.3 // derece
+const [[trWest, trSouth], [trEast, trNorth]] = geoBounds({ type: 'FeatureCollection', features: geo.features })
+const toX = (lon) => ((lon - west) / (east - west)) * WIDTH
+const toY = (lat) => ((north - lat) / (north - south)) * HEIGHT
+const VIEW_X = Math.max(0, toX(trWest - PAD))
+const VIEW_Y = Math.max(0, toY(trNorth + PAD))
+const VIEW_W = Math.min(WIDTH, toX(trEast + PAD)) - VIEW_X
+const VIEW_H = Math.min(HEIGHT, toY(trSouth - PAD)) - VIEW_Y
 
 function darken(c, f) {
   const m = c.match(/\d+/g)
@@ -74,7 +85,7 @@ export default function TurkeyMap({
   return (
     <div className="map-wrap">
       <svg
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        viewBox={`${VIEW_X} ${VIEW_Y} ${VIEW_W} ${VIEW_H}`}
         className="tr-map"
         role="img"
         aria-label="Türkiye uydu haritası"
