@@ -14,7 +14,7 @@
 }
 /* aydınlık tema */
 body.light{
-  --bg:#ffffff; --panel:#ffffff; --text:#1a1a1b; --muted:#787c7e;
+  --bg:#f4f2ec; --panel:#ffffff; --text:#1a1a1b; --muted:#787c7e;
   --border:#d3d6da; --key:#d3d6da; --key-text:#1a1a1b;
   --correct:#3D8F46; --present:#F0C105; --absent:#787c7e;
   --accent:#3D8F46;
@@ -148,9 +148,9 @@ body{
 .tile.present{background:var(--present); border-color:var(--present)}
 .tile.absent{background:var(--absent); border-color:var(--absent)}
 .tile.correct,.tile.present,.tile.absent{color:#fff}
-.tile.reveal{animation:flip .7s ease forwards}
+.tile.reveal{animation:flip .5s ease-in forwards}
 @keyframes flip{
-  0%{transform:rotateX(0)} 50%{transform:rotateX(90deg)} 100%{transform:rotateX(0)}
+  0%{transform:rotateX(0)} 50%{transform:rotateX(-90deg)} 100%{transform:rotateX(0)}
 }
 .row.shake{animation:shake .4s}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
@@ -159,6 +159,9 @@ body{
 .row.win .tile:nth-child(3){animation-delay:.16s}
 .row.win .tile:nth-child(4){animation-delay:.24s}
 .row.win .tile:nth-child(5){animation-delay:.32s}
+@media (prefers-reduced-motion: reduce){
+  .tile.filled,.tile.reveal,.row.win .tile{animation:none}
+}
 @keyframes jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px)}}
 
 /* ---------- KLAVYE ---------- */
@@ -332,3 +335,23 @@ body{
 
 /* Arşiv, açık günlük sonucun önünde kalır. */
 body.archive-open #overlay { visibility:hidden; pointer-events:none; }
+
+/* Mobilde sonuç/istatistik penceresi ekran boyunu aşmasın: pencere görünür
+   yüksekliğe sığar, kısa ekranlarda boşluklar ve ızgara sıkılaşır. */
+@media (max-width:600px){
+  #overlay{padding:12px}
+  #overlay .modal{max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); padding:18px 16px 16px}
+}
+@media (max-width:600px) and (max-height:800px){
+  #overlay .modal h2{margin:2px 0 2px; font-size:21px}
+  #overlay .modal-text{margin-bottom:8px}
+  #overlay .result-head{margin-bottom:6px}
+  #overlay .result-rows, #overlay .result-row{gap:3px}
+  #overlay .res{width:15px; height:15px}
+  #overlay .stats-title{margin:10px 0 6px}
+  #overlay .stat{padding:6px 2px 5px}
+  #overlay .stat-num{font-size:21px}
+  #overlay .dist{gap:3px}
+  #overlay .dist-bar{padding:0 7px; font-size:11px}
+  #overlay .menu-btn.wide{margin-top:10px; padding:12px 18px}
+}
