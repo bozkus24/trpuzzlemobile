@@ -5,6 +5,7 @@ import { Preferences } from '@capacitor/preferences';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { createTransport } from './transport.js';
 import { installPersistence } from './storage.js';
+import { pageUrl } from './navigation.js';
 
 const native = Capacitor.isNativePlatform();
 const harflePage = location.pathname.startsWith('/harfle');
@@ -29,7 +30,7 @@ async function request(body) {
     return { status: response.status, data: await response.json() };
   } finally { clearTimeout(timer); }
 }
-async function safeNavigate(url) { await persistence.flush(); location.href = url; }
+async function safeNavigate(url) { await persistence.flush(); location.href = pageUrl(url, location.href); }
 async function main() {
   if (native) {
     persistence = await installPersistence({ storage: localStorage, preferences: Preferences, prototype: Storage.prototype,
