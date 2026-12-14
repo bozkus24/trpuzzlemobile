@@ -34,3 +34,31 @@ test('saved games resume; invalid sessions and rate limits never replace saves',
   const limited = createTransport({ request: async () => ({ status: 429 }) });
   await assert.rejects(limited.open('harfle'), /bekleyip/);
 });
+
+test('prepare: aynı hamle önceden istenir ve hamlede tek istek kullanılır', async () => {
+  const bodies = [];
+  const remote = createTransport({ prepareDelay: 0, request: async body => { bodies.push(body); return { status: 200, data: { token: 'next', view: { ok: true } } }; } });
+  const session = { token: 'first' };
+  remote.prepare(session, 'KALEM');
+  await new Promise(r => setTimeout(r, 5));
+  assert.equal(bodies.length, 1);
+  const view = await remote.move(session, 'KALEM');
+  assert.equal(bodies.length, 1);
+  assert.deepEqual(view, { ok: true });
+  assert.equal(session.token, 'next');
+});
+test('prepare: farklı hamle veya başarısız ön istek normal isteğe döner', async () => {
+  const bodies = [];let fail = true;
+  const remote = createTransport({ prepareDelay: 0, request: async body => { bodies.push(body); if (fail) { fail = false; throw new TypeError('offline'); } return { status: 200, data: { token: 'next', view: {} } }; } });
+  const session = { token: 'first' };
+  remote.prepare(session, 'KALEM');
+  await new Promise(r => setTimeout(r, 5));
+  await remote.move(session, 'KALEM');
+  assert.equal(bodies.length, 2);
+  const other = { token: 'a' };
+  remote.prepare(other, 'KALEM');
+  await new Promise(r => setTimeout(r, 5));
+  await remote.move(other, 'MASAL');
+  assert.equal(bodies.at(-1).move, 'MASAL');
+  remote.prepare(other, null);
+});

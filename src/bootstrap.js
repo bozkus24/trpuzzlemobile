@@ -6,6 +6,7 @@ import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { createTransport } from './transport.js';
 import { installPersistence } from './storage.js';
 import { pageUrl } from './navigation.js';
+import { applyGameChrome, gameSlug } from './chrome.js';
 
 const native = Capacitor.isNativePlatform();
 const harflePage = location.pathname.startsWith('/harfle');
@@ -97,6 +98,7 @@ async function main() {
   if (!harflePage) {
     document.getElementById('retry-game').addEventListener('click', () => { if (!apiBusy) location.reload(); });
     await loadWebScripts();
+    await applyGameChrome(gameSlug(location.pathname));
     return;
   }
   await loadScript('/assets/game-security.js');
@@ -151,6 +153,7 @@ async function main() {
   };
   window.addEventListener('hashchange', applyRoute);
   applyRoute();
+  await applyGameChrome('harfle');
   document.querySelectorAll('.overlay').forEach(el => { el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); });
   new MutationObserver(() => {
     document.body.classList.toggle('dialog-open', !!document.querySelector('.overlay:not(.hidden)'));

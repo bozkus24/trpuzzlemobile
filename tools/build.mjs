@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { build } from 'esbuild';
 import { packageWeb } from './package-web.mjs';
+import { buildHome } from './home.mjs';
 const root = path.resolve(import.meta.dirname, '..');
 const output = path.join(root, 'dist');
 const api = process.env.TRPUZZLE_API_URL || 'https://trpuzzle.com/api/game';
@@ -40,12 +41,13 @@ ui = ui.replace('id="message" class="message"', 'id="message" class="message" ro
 await writeFile(path.join(output, 'harfle/index.html'), `<!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f6f2"><title>Harfle · TrPuzzle</title>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/mobile.css"></head>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/mobile.css"><link rel="stylesheet" href="/game-app.css"></head>
 <body class="mobile-game">
 <div id="connection" role="status" hidden></div>
 <div id="load-error" role="alert" hidden><p id="load-error-text"></p><button id="retry-game">Yeniden dene</button><a href="/">Ana sayfa</a></div>
 ${ui}<script src="/assets/mobile.js"></script></body></html>`);
 await packageWeb(root, output, manifest);
+await buildHome(root, output);
 await build({ entryPoints: [path.join(root, 'src/bootstrap.js')], outfile: path.join(output, 'assets/mobile.js'), bundle: true,
   format: 'iife', target: ['safari15', 'chrome100'], define: { __API_URL__: JSON.stringify(api) }, minify: true });
 // Defense in depth: do not ship source HTML, answer tables or advertising loaders.
