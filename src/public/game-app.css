@@ -1,0 +1,35 @@
+/* Oyun ekranlarını uygulama gibi gösterir: web ara sayfası, logo, tanıtım metni ve
+   footer gizlenir; logonun yerine geri düğmesi gelir; sonuç ve istatistik pencereleri
+   alttan açılan panel olur. Oyunların kendi renk, kutucuk ve düğmeleri değişmez. */
+#tp-splash, .tp-bilgi, .tp-footer, #tpDrawer, .tp-drawer-bg { display:none !important; }
+
+/* Web logoları (yerlerine .app-back gelir) */
+header.bar > a.bar-brand, header.ustbar > a.logo, header.ustbar > a.ustbar-marka,
+.topbar-inner > a.brandwrap, .ust-serit > a.logo-link, .ust-serit > h1.bar-baslik,
+.topbar-inner > .tb-left, .topbar-inner > a.brand-group, header.topbar > h1.brand,
+header > .brandwrap { display:none !important; }
+
+.app-back { display:inline-flex; align-items:center; gap:2px; min-height:44px; margin-right:auto; padding:0 10px 0 0;
+  color:inherit; text-decoration:none; font:700 19px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color:transparent; flex:none; }
+.app-back svg { width:28px; height:28px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+.app-back:active { opacity:.6; }
+
+/* Sonuç ve istatistik pencereleri: alttan açılan panel */
+:is(#overlay, #perde-istatistik, #perde-sonuc, #endOverlay, #perdeIst, #perdeSonuc, #statsModal, #end-modal, #stats-modal,
+    .modal-overlay:has(> .stats-card)) {
+  align-items:flex-end !important; justify-content:center !important; place-items:end center !important;
+  padding:0 !important; }
+:is(#overlay > .modal, #perde-istatistik > .kutu, #perde-sonuc > .kutu, #endOverlay > .modal, #perdeIst > .modal,
+    #perdeSonuc > .modal, #statsModal > .sheet, #statsModal > .modal, #end-modal > .modal, #stats-modal > .modal,
+    .modal-overlay > .stats-card) {
+  width:100% !important; max-width:600px !important; margin:0 auto !important; border-radius:22px 22px 0 0 !important;
+  border-bottom:0 !important; padding-bottom:calc(18px + env(safe-area-inset-bottom)) !important;
+  max-height:calc(100dvh - 32px - env(safe-area-inset-top)) !important;
+  animation:app-sheet .28s cubic-bezier(.2,.8,.2,1) both !important; }
+:is(#overlay > .modal, #perde-istatistik > .kutu, #perde-sonuc > .kutu, #endOverlay > .modal, #perdeIst > .modal,
+    #perdeSonuc > .modal, #statsModal > .sheet, #statsModal > .modal, #end-modal > .modal, #stats-modal > .modal,
+    .modal-overlay > .stats-card)::before {
+  content:""; display:block; width:40px; height:5px; margin:-6px auto 10px; border-radius:3px; background:rgba(127,127,127,.4); }
+@keyframes app-sheet { from { transform:translateY(100%); } to { transform:none; } }
+@media (prefers-reduced-motion: reduce) { :is(.modal, .kutu, .sheet, .stats-card) { animation:none !important; } }

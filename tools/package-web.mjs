@@ -6,7 +6,8 @@ export const games = { harf500: 'word500turkce', bagla: 'trpuzzle1', kesme: 'trp
 // Keep upstream DOM and CSS intact. Only replace the transport, web consent
 // loader and boot timing so Preferences hydration precedes every game script.
 export async function packageWeb(root, output, manifest) {
-  for (const [slug, repo] of Object.entries({ ...games, '': 'trpuzzlemain' })) {
+  // Ana ekran uygulamaya özeldir (tools/home.mjs); web anasayfası paketlenmez.
+  for (const [slug, repo] of Object.entries(games)) {
     const directory = path.join(output, slug);
     await mkdir(directory, { recursive: true });
     for (const file of Object.keys(manifest.sources[repo].files)) {
@@ -54,7 +55,7 @@ export async function packageWeb(root, output, manifest) {
       .replace(/href=["']\/(?:gizlilik|kosullar|iletisim)\.html["']/g, match => match.replace('="/', '="https://trpuzzle.com/'))
       .replace(/href=["']\/hakkinda.html["']/g, 'href="/about.html"')
       .replace(/(<meta\b[^>]*name=["']viewport["'][^>]*content=["'])([^"']+)/i, (_, start, content) => start + content.replace(/,?\s*maximum-scale=[^,]+|,?\s*user-scalable=[^,]+/g, '') + ',viewport-fit=cover')
-      .replace('</head>', '<link rel="stylesheet" href="/native.css"></head>')
+      .replace('</head>', '<link rel="stylesheet" href="/native.css"><link rel="stylesheet" href="/game-app.css"></head>')
       .replace('<body>', `<body class="native-page" data-game="${slug}"><div id="connection" role="status" hidden></div><div id="load-error" role="alert" hidden><p id="load-error-text"></p><button id="retry-game">Yeniden dene</button><a href="/">Ana sayfa</a></div>`)
       .replace('</body>', `<script>window.__TP_SCRIPTS__=${JSON.stringify(files)};</script><script src="/assets/mobile.js"></script></body>`);
     if (/adsbygoogle|privacy-controls|<iframe/i.test(html)) throw new Error(`Web-only integration in ${repo}`);
